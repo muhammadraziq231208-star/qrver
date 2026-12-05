@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b16">
+<title>QRVERSE - Smart Scanner</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/html5-qrcode"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="logo">QR<span>VERSE</span></div>
+    <p class="muted">SMART QR ECOSYSTEM</p>
+    <h2>Welcome Back</h2>
+    <p>Masuk ke akun QRVERSE kamu.</p>
+    <input id="username" placeholder="Username" autocomplete="username">
+    <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+    <button class="primary" onclick="login()">Masuk Sekarang</button>
+    <p id="loginError" class="error"></p>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+
+<header class="topbar">
+  <div class="logo">QR<span>VERSE</span></div>
+  <div class="user-pill" id="userLabel">ADMIN</div>
+</header>
+
+<main>
+
+<section id="homePage" class="page active">
+  <div class="welcome">
+    <p class="muted">SMART QR ECOSYSTEM</p>
+    <h1>Scan Anything.<br><span>Explore Everything.</span></h1>
+    <p>Kelola semua aktivitas QR dalam satu aplikasi.</p>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <small>Total Scan</small>
+      <h2 id="totalScan">0</h2>
+    </div>
+    <div class="stat-card">
+      <small>Hari Ini</small>
+      <h2 id="todayScan">0</h2>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <h3>Quick Actions</h3>
+  </div>
+
+  <div class="action-grid">
+    <button onclick="showPage('scannerPage')">📷<span>Scan QR</span></button>
+    <button onclick="showPage('generatorPage')">✦<span>Create QR</span></button>
+    <button onclick="showPage('historyPage')">◷<span>History</span></button>
+    <button onclick="showPage('favoritesPage')">♡<span>Favorites</span></button>
+  </div>
+
+  <div class="section-title"><h3>Recent Activity</h3></div>
+  <div id="recentList" class="list"></div>
+</section>
+
+<section id="scannerPage" class="page">
+  <div class="page-heading">
+    <p class="muted">QR RECOGNITION</p>
+    <h2>QR Scanner</h2>
+    <p>Arahkan kamera ke kode QR.</p>
+  </div>
+
+  <div class="scanner-card">
+    <div id="reader"></div>
+    <div class="camera-actions">
+      <button onclick="startScanner('environment')">Belakang</button>
+      <button onclick="startScanner('user')">Depan</button>
+      <button onclick="stopScanner()">Stop</button>
+    </div>
+    <button class="secondary" onclick="document.getElementById('imageInput').click()">📁 Scan dari Galeri</button>
+    <input id="imageInput" type="file" accept="image/*" hidden onchange="scanImage(event)">
+  </div>
+
+  <div id="scanResult" class="result-card hidden">
+    <p class="muted">HASIL PEMINDAIAN</p>
+    <h3>QR Berhasil Dibaca!</h3>
+    <div id="resultText" class="result-text"></div>
+    <div class="result-actions">
+      <button onclick="copyResult()">Copy</button>
+      <button onclick="shareResult()">Share</button>
+      <button onclick="saveFavorite()">Favorite</button>
+    </div>
+    <button class="primary" onclick="saveScan()">Simpan Riwayat</button>
+  </div>
+</section>
+
+<section id="generatorPage" class="page">
+  <div class="page-heading">
+    <p class="muted">QR CREATOR</p>
+    <h2>QR Generator</h2>
+    <p>Buat kode QR dari teks atau tautan.</p>
+  </div>
+  <div class="panel">
+    <textarea id="qrInput" placeholder="Masukkan teks atau URL..."></textarea>
+    <button class="primary" onclick="generateQR()">Generate QR</button>
+    <div id="qrOutput"></div>
+    <button class="secondary" onclick="downloadQR()">Download QR</button>
+  </div>
+</section>
+
+<section id="historyPage" class="page">
+  <div class="page-heading">
+    <p class="muted">SCAN MANAGEMENT</p>
+    <h2>Scan History</h2>
+  </div>
+  <input id="historySearch" placeholder="Cari hasil scan..." oninput="renderHistory()">
+  <div id="historyList" class="list"></div>
+  <button class="secondary" onclick="exportCSV()">Export CSV</button>
+</section>
+
+<section id="favoritesPage" class="page">
+  <div class="page-heading">
+    <p class="muted">SAVED CONTENT</p>
+    <h2>Favorites</h2>
+  </div>
+  <div id="favoriteList" class="list"></div>
+</section>
+
+<section id="profilePage" class="page">
+  <div class="page-heading">
+    <p class="muted">ACCOUNT</p>
+    <h2>My Profile</h2>
+  </div>
+  <div class="panel">
+    <h3 id="profileName">ADMIN</h3>
+    <p>QRVERSE Account</p>
+    <hr>
+    <p>Version 1.0.0</p>
+    <button class="secondary" onclick="refreshData()">Refresh Data</button>
+    <button class="danger" onclick="logout()">Logout</button>
+  </div>
+</section>
+
+</main>
+
+<nav class="bottom-nav">
+  <button onclick="showPage('homePage')">⌂<small>Home</small></button>
+  <button onclick="showPage('scannerPage')">▣<small>Scan</small></button>
+  <button onclick="showPage('generatorPage')">✦<small>Create</small></button>
+  <button onclick="showPage('historyPage')">◷<small>History</small></button>
+  <button onclick="showPage('profilePage')">◎<small>Profile</small></button>
+</nav>
+
+</div>
+
+<iframe name="apiFrame" id="apiFrame" hidden></iframe>
+<script src="script.js"></script>
+</body>
+</html>
